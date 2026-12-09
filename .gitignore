@@ -5,3 +5,7 @@ node_modules/
 .env.*.local
 *.log
 public/cdn/
+data/build-info.json
+
+# Local Netlify folder
+.netlify

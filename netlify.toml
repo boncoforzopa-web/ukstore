@@ -1,0 +1,33 @@
+# No framework: scripts/build.js copies theme assets into public/ (static files), and a
+# single Netlify Function renders every other URL from theme/ and data/ (ported from vercel.json).
+[build]
+  command = "node scripts/build.js"
+  publish = "public"
+
+[build.environment]
+  # package.json pins "engines": { "node": "22.x" }
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  # The storefront and both scheduled functions read the theme and JSON data at runtime.
+  # lib/, api/ and their npm dependencies are shipped as plain files (see netlify/app-require.mjs)
+  # because lib/ locates theme/ and data/ from its own folder and must not be bundled.
+  included_files = ["theme/**", "data/**", "lib/**", "api/**", "node_modules/**"]
+
+# Everything that isn't a real file in public/ (/images/*, /cdn/*, /pay/*, …) goes to the
+# storefront function. Not forced, so existing static files always win.
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/shop"
+  status = 200
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/cdn/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
